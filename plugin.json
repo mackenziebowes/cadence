@@ -1,0 +1,14 @@
+{
+  "name": "cadence",
+  "displayName": "Cadence",
+  "description": "Rhythmic multi-turn workflow chaining jbtd-grid, the-ladder, self-critic, and subagent execution with intentional turn.stop rests for un-diffused reasoning.",
+  "version": "0.3.0",
+  "author": "Mackenzie Bowes (mackenzie@mackenziebowes.com)",
+  "homepage": "https://www.mackenziebowes.com/tools/cadence",
+  "repository": "https://github.com/mackenziebowes/cadence",
+  "suggestedPrompts": [
+    "Run /cadence on our top backlog priority",
+    "Run /cadence to design a new feature end-to-end",
+    "Run /cadence decompose on this approved plan"
+  ]
+}

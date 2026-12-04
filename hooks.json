@@ -1,0 +1,11 @@
+{
+  "cadence-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/stop-guard.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}
