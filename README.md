@@ -8,7 +8,7 @@ Cadence separates five distinct cognitive modes into dedicated turns with intent
 2. `ladder` — Climb `the-ladder` up to Move 37 (`references/the-ladder.md`)
 3. `critic_plan` — Audit the proposal with `self-critic` (`references/self-critic.md`)
 4. `decompose` — Draft crisp subagent missions (`references/missions-and-goals.md`) and launch subagents
-5. `critic_deliverables` — Review hand-backs with `self-critic`, run integrated verification, and finish
+5. `critic_deliverables` — Review hand-backs with `self-critic`, run integrated verification, commit locally, and finish
 
 All four stage guides are bundled directly inside `skills/cadence/references/`, so installing `cadence` works out of the box with zero extra skills.
 

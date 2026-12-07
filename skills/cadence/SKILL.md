@@ -119,9 +119,12 @@ All stage guides are bundled beside this `SKILL.md` under `references/` so Caden
 2. If a deliverable has gaps or defects, use `send_message` to direct that subagent to fix them and **end your turn** to wait for its follow-up.
 3. Once all current-run subagents are complete (`manage_subagents(Action="list")` shows none of `subagentIds`—or none at all if started directly at `critic_deliverables`—still working) and every deliverable passes `self-critic`:
    - Run the full integrated verification suite (e.g., build, tests, bank/contract checks) directly so results reflect all merged subagent work.
+   - **Git Cleanup & Commit (mandatory):** Once the integrated verification suite passes:
+     - Check `git status` across every modified repo; ensure no stray scratch/temp files or secrets are left untracked.
+     - Stage and commit each modified repo locally with a clear, scoped conventional commit message (never push unless explicitly asked).
    - Clean up current-run subagents with a guard clause: if `subagentIds` in `cadence-state.json` is non-empty, intersect it with the live IDs returned by `manage_subagents(Action="list")`; only if that intersection is non-empty, call `manage_subagents(Action="kill", ConversationIds=[...])` (never kill missing IDs or unrelated idle subagents such as `browser`).
    - Write `<Artifact Directory Path>/cadence-state.json`:
      ```json
      {"stage": "done", "status": "done", "delaySeconds": 10, "subagentIds": []}
      ```
-   - Deliver the final synthesis to the user and **end your turn**.
+   - Deliver the final synthesis to the user—reporting the resulting commit SHA(s) for each committed repo—and **end your turn**.
