@@ -105,7 +105,7 @@ All stage guides are bundled beside this `SKILL.md` under `references/` so Caden
 4. Share the critique and tightened direction, then **end your turn**.
 
 ### Stage 4: `decompose` (Mission Drafting & Subagent Launch)
-1. Read `references/missions-and-goals.md` (relative to this skill directory) and decompose the approved plan into crisp, well-scoped subagent tasks with disjoint file ownership and clear verification criteria.
+1. Read `references/missions-and-goals.md` (relative to this skill directory) and decompose the approved plan into crisp, well-scoped subagent tasks with clear verification criteria. Grant disjoint ownership at the directory or module boundary rather than locking a multi-part deliverable to a single file path, so each subagent can split its owned scope cleanly across sibling files whenever staying in one file would approach a size ceiling. Instruct subagents to report any contradictory constraints rather than compressing code to satisfy them.
 2. Instruct test/verification subagents to write tests and typecheck only their owned files, reserving the full integrated build/test/verify run for Stage 5 once all subagents finish (preventing parallel race conditions).
 3. Launch the subagents with `invoke_subagent` (do not poll) and capture their returned `conversationId`s.
 4. Write `<Artifact Directory Path>/cadence-state.json`:
@@ -115,8 +115,8 @@ All stage guides are bundled beside this `SKILL.md` under `references/` so Caden
 5. Report which subagents were launched and **end your turn** to wait for reactive subagent wakeups.
 
 ### Stage 5: `critic_deliverables` (Self-Critic on Subagent Hand-Backs → `done`)
-1. As each subagent hands back its deliverable, read and apply `references/self-critic.md` (relative to this skill directory) against its work product and diff. If a `Prejudice & Scar Tissue Brief` or `Shattered Belief Lock` (from `my-way`) is present in context, enforce both during this audit so subagents never sand off the edge or regress to rejected defaults.
-2. If a deliverable has gaps or defects, use `send_message` to direct that subagent to fix them and **end your turn** to wait for its follow-up.
+1. As each subagent hands back its deliverable, read and apply `references/self-critic.md` (relative to this skill directory) against its work product and diff. Treat passing tests and lint checks as necessary but never sufficient: inspect the diff directly for constraint-gaming where code was compressed, cramped near a size ceiling, or contorted to fit an overly narrow brief. If a `Prejudice & Scar Tissue Brief` or `Shattered Belief Lock` (from `my-way`) is present in context, enforce both during this audit so subagents never sand off the edge or regress to rejected defaults.
+2. If a deliverable has gaps, defects, or signs of constraint-gaming, widen the subagent's owned scope if the brief caused the squeeze, use `send_message` to direct that subagent to rework it cleanly, and **end your turn** to wait for its follow-up.
 3. Once all current-run subagents are complete (`manage_subagents(Action="list")` shows none of `subagentIds`—or none at all if started directly at `critic_deliverables`—still working) and every deliverable passes `self-critic`:
    - Run the full integrated verification suite (e.g., build, tests, bank/contract checks) directly so results reflect all merged subagent work.
    - **Git Cleanup & Commit (mandatory):** Once the integrated verification suite passes:
