@@ -18,6 +18,7 @@ if [ "$term_reason" != "NO_TOOL_CALL" ] || [ "$cont_active" = "true" ]; then
   exit 0
 fi
 
+workflow="$(jq -r '.workflow // ""' "$artifact_dir/cadence-state.json" 2>/dev/null || echo "")"
 stage="$(jq -r '.stage // ""' "$artifact_dir/cadence-state.json" 2>/dev/null || echo "")"
 status="$(jq -r '.status // ""' "$artifact_dir/cadence-state.json" 2>/dev/null || echo "")"
 
@@ -32,7 +33,7 @@ if [ "$fully_idle" = "false" ]; then
   exit 0
 fi
 
-jq -cn --arg stage "$stage" '{
+jq -cn --arg workflow "$workflow" --arg stage "$stage" '{
   decision: "continue",
-  reason: ("Cadence workflow is at stage '\''" + $stage + "'\'' with no active timer or subagent. Execute stage '\''" + $stage + "'\'', schedule the next turn, or mark cadence-state.json as done after completing self-critic.")
+  reason: ("Cadence workflow '\''" + $workflow + "'\'' is at stage '\''" + $stage + "'\'' with no active timer or subagent. Execute stage '\''" + $stage + "'\'', schedule the next turn, or mark cadence-state.json as done.")
 }'

@@ -1,16 +1,20 @@
 # Cadence
 
-A self-contained, MIT-licensed Antigravity plugin for un-diffused multi-turn problem solving and execution.
+A self-contained, MIT-licensed Antigravity plugin for **fractal, self-extending multi-turn workflow routing** with `turn.stop` isolation.
 
-Cadence separates five distinct cognitive modes into dedicated turns with intentional `turn.stop` pauses (`schedule` timer + reactive subagent wakeups) and a `Stop` hook guard (`hooks/stop-guard.sh`), so your model never crams product discovery, ambitious ideation, self-critique, and coding into one smeared turn:
+Cadence separates distinct cognitive modes into dedicated turns with intentional `turn.stop` pauses (`schedule` timer + reactive subagent wakeups) and a `Stop` hook guard (`hooks/stop-guard.sh`), applied recursively to both the coordinator and every subagent it spawns (each subagent gets its own `<Artifact Directory Path>/cadence-state.json`):
 
-1. `jbtd` — Build a Jobs-To-Be-Done grid (`references/jbtd-grid.md`)
-2. `ladder` — Climb `the-ladder` up to Move 37 (`references/the-ladder.md`)
-3. `critic_plan` — Audit the proposal with `self-critic` (`references/self-critic.md`)
-4. `decompose` — Draft crisp subagent missions (`references/missions-and-goals.md`) and launch subagents
-5. `critic_deliverables` — Review hand-backs with `self-critic`, run integrated verification, commit locally, and finish
+| Workflow | Purpose | Stages |
+| :--- | :--- | :--- |
+| **`ambition`** *(default)* | Discovery → ambitious ideation → fractal execution → ship | `jbtd` → `ladder` → `critic_plan` → `decompose` → `critic_deliverables` → `integrate_and_ship` |
+| **`dispatch`** | Approved plan → fractal execution → ship | `decompose` → `critic_deliverables` → `integrate_and_ship` |
+| **`build`** | Fractal worker rhythm (also standalone) | `make-it-exist` → `self-clean-up` → `self-critic` → `self-repair` |
+| **`debug`** | Surgical bug/incident investigation | `reproduce` → `root-cause` → `fix` → `self-critic` → `verify` |
+| **`ratchet`** | Outward-fractal anti-entropy & structural guard loop | `inventory-bugs` → `bug-taxonomy` → `bug-domain-modelling` → `bug-guard` → `cleanup` |
+| **`inventory`** | Recursive MECE bug-inventory across 6 verticals | `map-verticals` → `audit-vertical` → `consolidate-inventory` |
+| **`extend`** | Author and register a new workflow in `cadence` | `define-rhythm` → `author-workflow` → `self-critic` → `self-repair` |
 
-All four stage guides are bundled directly inside `skills/cadence/references/`, so installing `cadence` works out of the box with zero extra skills.
+All shared stage primitives live in `skills/cadence/references/primitives/`, workflows live in `skills/cadence/references/workflows/`, and self-extension rules live in `skills/cadence/references/workflow-authoring-guide.md`.
 
 ## Requirements
 
@@ -43,6 +47,11 @@ ln -sfn "$(pwd)" ~/.gemini/config/plugins/cadence
 
 ## Usage
 
-- Start from the beginning: `/cadence <problem statement>`
-- Start at any stage (for example, after an approved plan): `/cadence decompose`, `/cadence ladder`, `/cadence critic_plan`, or `/cadence critic_deliverables`.
+- Default (`ambition`): `/cadence <problem statement>` or `/cadence ambition <problem statement>`
+- Approved plan (`dispatch`): `/cadence dispatch`
+- Standalone module (`build`): `/cadence build <task>`
+- Bug hunt (`debug`): `/cadence debug <symptom>`
+- Anti-entropy ratchet (`ratchet`): `/cadence ratchet`
+- MECE bug inventory (`inventory`): `/cadence inventory`
+- Add a new workflow (`extend`): `/cadence extend <new workflow idea>`
 - Every scheduled pause defaults to 10 seconds with `TimerCondition: "any"`, so you can interrupt and steer at any boundary.
