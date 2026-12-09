@@ -2,8 +2,8 @@
 name: cadence
 description: >-
   Fractal, self-extending multi-turn workflow router with turn.stop isolation
-  across coordinator and subagent turns. Routes to seven workflows (`ambition`,
-  `dispatch`, `build`, `debug`, `ratchet`, `inventory`, `extend`) and ships
+  across coordinator and subagent turns. Routes to eight workflows (`ambition`,
+  `dispatch`, `build`, `debug`, `ratchet`, `inventory`, `copy`, `extend`) and ships
   self-extension guidelines so agents can author new workflows. Use when
   invoking /cadence or running any structured multi-turn workflow.
 ---
@@ -24,6 +24,7 @@ Classify the request (or read the explicit `/cadence <workflow>` argument) and l
 | **`debug`** | Bug or incident investigation and verified fix | `reproduce` → `root-cause` → `fix` → `self-critic` → `verify` | `references/workflows/debug.md` |
 | **`ratchet`** | Outward-fractal anti-entropy loop: inventory bugs → taxonomy → model root cause → encode structural guards (`linters`/`types`/`skills`/`cadence`) → fix | `inventory-bugs` → `bug-taxonomy` → `bug-domain-modelling` → `bug-guard` → `cleanup` | `references/workflows/ratchet.md` |
 | **`inventory`** | Recursive MECE bug-inventory across 6 software verticals (standalone or called by `ratchet`) | `map-verticals` → `audit-vertical` *(per vertical)* → `consolidate-inventory` | `references/workflows/inventory.md` |
+| **`copy`** | Isolated UI & landing-page copywriting, anti-tic detox, and skeptic audit | `voc` → `positioning` → `beat-map` → `angle-divergence` → `cut-and-detox` → `skeptic-audit` → `copy-repair` → `wire-ui` | `references/workflows/copy.md` |
 | **`extend`** | Author and add a new reusable workflow to `cadence` itself | `define-rhythm` → `author-workflow` → `self-critic` → `self-repair` | `references/workflows/extend.md` |
 
 All shared stage primitives live under `references/primitives/` (`jbtd-grid.md`, `the-ladder.md`, `self-critic.md`, `missions-and-goals.md`). Self-extension rules live in `references/workflow-authoring-guide.md` and `references/skill-editing-process.md`.
@@ -40,7 +41,7 @@ Schema:
 
 ```json
 {
-  "workflow": "ambition | dispatch | build | debug | ratchet | inventory | extend",
+  "workflow": "ambition | dispatch | build | debug | ratchet | inventory | copy | extend",
   "stage": "<current stage> | done",
   "status": "running | scheduled | waiting_subagents | done",
   "delaySeconds": 10,

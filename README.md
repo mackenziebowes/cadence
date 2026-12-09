@@ -12,6 +12,7 @@ Cadence separates distinct cognitive modes into dedicated turns with intentional
 | **`debug`** | Surgical bug/incident investigation | `reproduce` → `root-cause` → `fix` → `self-critic` → `verify` |
 | **`ratchet`** | Outward-fractal anti-entropy & structural guard loop | `inventory-bugs` → `bug-taxonomy` → `bug-domain-modelling` → `bug-guard` → `cleanup` |
 | **`inventory`** | Recursive MECE bug-inventory across 6 verticals | `map-verticals` → `audit-vertical` → `consolidate-inventory` |
+| **`copy`** | Isolated UI & landing-page copywriting & detox | `voc` → `positioning` → `beat-map` → `angle-divergence` → `cut-and-detox` → `skeptic-audit` → `copy-repair` → `wire-ui` |
 | **`extend`** | Author and register a new workflow in `cadence` | `define-rhythm` → `author-workflow` → `self-critic` → `self-repair` |
 
 All shared stage primitives live in `skills/cadence/references/primitives/`, workflows live in `skills/cadence/references/workflows/`, and self-extension rules live in `skills/cadence/references/workflow-authoring-guide.md`.
@@ -53,5 +54,6 @@ ln -sfn "$(pwd)" ~/.gemini/config/plugins/cadence
 - Bug hunt (`debug`): `/cadence debug <symptom>`
 - Anti-entropy ratchet (`ratchet`): `/cadence ratchet`
 - MECE bug inventory (`inventory`): `/cadence inventory`
+- UI & landing-page copy (`copy`): `/cadence copy <surface>`
 - Add a new workflow (`extend`): `/cadence extend <new workflow idea>`
 - Every scheduled pause defaults to 10 seconds with `TimerCondition: "any"`, so you can interrupt and steer at any boundary.
