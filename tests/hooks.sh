@@ -29,6 +29,19 @@ check "Skill tool loading another skill: silent" "$(ctx '{"hook_event_name":"Pos
 check "SessionStart: silent" "$(ctx '{"hook_event_name":"SessionStart","source":"startup"}')" '. == {}'
 check "worker start names its own dir" "$(ctx '{"hook_event_name":"SubagentStart","agent_id":"ag-1","agent_type":"cadence:worker"}')" ".hookSpecificOutput.hookEventName == \"SubagentStart\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/ag-1/\"))"
 
+# Starting a named workflow writes its first stage
+out="$(ctx '{"hook_event_name":"UserPromptExpansion","command_name":"cadence:cadence","command_args":"debug test fails","prompt":"/cadence:cadence debug test fails"}')"
+check "typed /cadence debug: context names stage 1" "$out" '.hookSpecificOutput.additionalContext | contains("stage '"'"'reproduce'"'"' only")'
+check "typed /cadence debug: state written at stage 1" "$(cat "$dir/cadence-state.json")" '. == {"workflow":"debug","stage":"reproduce","status":"running"}'
+ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"cadence","args":"inventory the repo"}}' >/dev/null
+check "Skill tool with args: state at inventory stage 1" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory" and .stage == "map-verticals"'
+out="$(ctx '{"hook_event_name":"UserPromptExpansion","command_name":"cadence:cadence","command_args":"make the app faster","prompt":"/cadence make the app faster"}')"
+check "unnamed workflow: asks the model to pick, state untouched" "$out" '.hookSpecificOutput.additionalContext | contains("Pick the workflow")'
+check "unnamed workflow: previous state kept" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory"'
+ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","agent_id":"ag-9","agent_type":"cadence:worker","tool_input":{"skill":"cadence:cadence","args":"build the parser"}}' >/dev/null
+check "worker loading the skill writes its own folder" "$(cat "$dir/ag-9/cadence-state.json")" '.workflow == "build" and .stage == "make-it-exist"'
+check "worker loading the skill leaves parent state alone" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory"'
+
 # Stop guard
 check "no state file: allow" "$(stop_input other-session false '[]' '[]' | "$root/hooks/cc-stop-guard.sh")" '. == {}'
 
