@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Claude Code Stop hook for cadence.
+# Claude Code Stop and SubagentStop hook for cadence.
+#
+# State lives in <project>/.cadence/<session_id>/ for the main session and in
+# <project>/.cadence/<session_id>/<agent_id>/ for a subagent.
 #
 # Status meanings in <project>/.cadence/<session_id>/cadence-state.json:
 #   scheduled          -> the stage just finished and named the next one; hand it off now
@@ -9,7 +12,9 @@
 set -euo pipefail
 
 payload="$(cat)"
+event="$(printf '%s' "$payload" | jq -r '.hook_event_name // "Stop"')"
 session_id="$(printf '%s' "$payload" | jq -r '.session_id // ""')"
+agent_id="$(printf '%s' "$payload" | jq -r '.agent_id // ""')"
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // ""')"
 hook_active="$(printf '%s' "$payload" | jq -r '.stop_hook_active // false')"
 pending="$(printf '%s' "$payload" | jq -r '((.background_tasks // []) | length) + ((.session_crons // []) | length)')"
@@ -18,8 +23,16 @@ project_dir="${CLAUDE_PROJECT_DIR:-$cwd}"
 allow() { printf '{}\n'; exit 0; }
 block() { jq -cn --arg reason "$1" '{decision: "block", reason: $reason}'; exit 0; }
 
-state="$project_dir/.cadence/$session_id/cadence-state.json"
-[ -n "$session_id" ] && [ -f "$state" ] || allow
+[ -n "$session_id" ] || allow
+state_dir="$project_dir/.cadence/$session_id"
+if [ "$event" = "SubagentStop" ]; then
+  [ -n "$agent_id" ] || allow
+  state_dir="$state_dir/$agent_id"
+  # background_tasks and session_crons belong to the parent session, not this subagent.
+  pending=0
+fi
+state="$state_dir/cadence-state.json"
+[ -f "$state" ] || allow
 
 workflow="$(jq -r '.workflow // ""' "$state" 2>/dev/null || true)"
 stage="$(jq -r '.stage // ""' "$state" 2>/dev/null || true)"

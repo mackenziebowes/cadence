@@ -22,8 +22,11 @@ check() { # name, actual, jq filter that must be true
 }
 
 # SessionStart
-out="$(jq -cn --arg sid "$sid" --arg cwd "$work" '{session_id:$sid, cwd:$cwd, hook_event_name:"SessionStart", source:"startup"}' | "$root/hooks/cc-session-start.sh")"
+out="$(jq -cn --arg sid "$sid" --arg cwd "$work" '{session_id:$sid, cwd:$cwd, hook_event_name:"SessionStart", source:"startup"}' | "$root/hooks/cc-state-dir.sh")"
 check "session-start names the state dir" "$out" ".hookSpecificOutput.additionalContext | contains(\"$dir/\")"
+
+out="$(jq -cn --arg sid "$sid" --arg cwd "$work" '{session_id:$sid, cwd:$cwd, hook_event_name:"SubagentStart", agent_id:"ag-1", agent_type:"general-purpose"}' | "$root/hooks/cc-state-dir.sh")"
+check "subagent-start names its own dir" "$out" ".hookSpecificOutput.hookEventName == \"SubagentStart\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/ag-1/\"))"
 
 # Stop guard
 check "no state file: allow" "$(stop_input other-session false '[]' '[]' | "$root/hooks/cc-stop-guard.sh")" '. == {}'
@@ -51,5 +54,20 @@ check "waiting_subagents: allow" "$(run_stop false '[]' '[]')" '. == {}'
 
 state 'not json'
 check "corrupt state: allow" "$(run_stop false '[]' '[]')" '. == {}'
+
+# SubagentStop guard: uses <session>/<agent_id>/ and ignores the parent's pending work
+sub_stop() { # agent id, stop_hook_active
+  jq -cn --arg sid "$sid" --arg cwd "$work" --arg aid "$1" --argjson active "$2" \
+    '{session_id:$sid, cwd:$cwd, hook_event_name:"SubagentStop", agent_id:$aid, agent_type:"general-purpose", stop_hook_active:$active, last_assistant_message:"", background_tasks:[{"id":"t1","type":"shell","status":"running","description":"parent work"}], session_crons:[]}' \
+    | "$root/hooks/cc-stop-guard.sh"
+}
+state '{"workflow":"dispatch","stage":"integrate_and_ship","status":"running"}'
+check "subagent without state: allow (parent state ignored)" "$(sub_stop ag-1 false)" '. == {}'
+mkdir -p "$dir/ag-1"
+printf '%s' '{"workflow":"build","stage":"self-critic","status":"scheduled"}' > "$dir/ag-1/cadence-state.json"
+check "subagent scheduled: hand off" "$(sub_stop ag-1 false)" '.decision == "block" and (.reason | contains("build stage self-critic"))'
+check "subagent running, parent busy: nudge anyway" "$(sub_stop ag-1 false)" '.decision == "block"'
+check "subagent running, hook active: allow" "$(sub_stop ag-1 true)" '. == {}'
+check "parent state untouched by subagent" "$(cat "$dir/cadence-state.json")" '.stage == "integrate_and_ship" and .status == "running"'
 
 if [ "$fails" -eq 0 ]; then echo "all passed ($work)"; else echo "$fails failed ($work)"; exit 1; fi
