@@ -47,7 +47,7 @@ case "$status" in
     tmp="$state.tmp.$$"
     jq '.status = "running" | del(.nextPrompt)' "$state" > "$tmp" && mv "$tmp" "$state"
     [ -n "$next_prompt" ] || next_prompt="Run stage '$stage' of the '$workflow' workflow (references/workflows/$workflow.md)."
-    block "[cadence] $workflow stage $stage: $next_prompt Set cadence-state.json status to \"scheduled\" with the following stage when this one is finished, then end your turn."
+    block "[cadence] $workflow stage $stage: $next_prompt Set cadence-state.json status to \"scheduled\" with the following stage when this one is finished, then end your turn. State file: $state"
     ;;
   waiting_subagents)
     allow
@@ -57,6 +57,6 @@ case "$status" in
     [ "$pending" -gt 0 ] && allow
     # Nudge once; never loop on a stage that will not advance.
     [ "$hook_active" = "true" ] && allow
-    block "Cadence workflow '$workflow' is at stage '$stage' (status '$status') with nothing scheduled. Finish stage '$stage' and set status to \"scheduled\" with the next stage, or set status to \"done\"."
+    block "Cadence workflow '$workflow' is at stage '$stage' (status '$status') with nothing scheduled. Finish stage '$stage' and set status to \"scheduled\" with the next stage, or set status to \"done\". State file: $state"
     ;;
 esac

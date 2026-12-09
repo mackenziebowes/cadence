@@ -21,12 +21,13 @@ check() { # name, actual, jq filter that must be true
   if printf '%s' "$2" | jq -e "$3" >/dev/null 2>&1; then echo "ok   $1"; else echo "FAIL $1: $2"; fails=$((fails+1)); fi
 }
 
-# SessionStart
-out="$(jq -cn --arg sid "$sid" --arg cwd "$work" '{session_id:$sid, cwd:$cwd, hook_event_name:"SessionStart", source:"startup"}' | "$root/hooks/cc-state-dir.sh")"
-check "session-start names the state dir" "$out" ".hookSpecificOutput.additionalContext | contains(\"$dir/\")"
-
-out="$(jq -cn --arg sid "$sid" --arg cwd "$work" '{session_id:$sid, cwd:$cwd, hook_event_name:"SubagentStart", agent_id:"ag-1", agent_type:"general-purpose"}' | "$root/hooks/cc-state-dir.sh")"
-check "subagent-start names its own dir" "$out" ".hookSpecificOutput.hookEventName == \"SubagentStart\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/ag-1/\"))"
+# State-dir hook: adds context only where cadence runs
+ctx() { jq -cn --arg sid "$sid" --arg cwd "$work" --argjson extra "$1" '{session_id:$sid, cwd:$cwd} + $extra' | "$root/hooks/cc-state-dir.sh"; }
+check "typed /cadence names the session dir" "$(ctx '{"hook_event_name":"UserPromptExpansion","expansion_type":"slash_command","command_name":"cadence:cadence","command_args":"debug","prompt":"/cadence:cadence debug"}')" ".hookSpecificOutput.hookEventName == \"UserPromptExpansion\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/\"))"
+check "Skill tool loading cadence names the session dir" "$(ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"cadence:cadence","args":"build"}}')" ".hookSpecificOutput.hookEventName == \"PostToolUse\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/\"))"
+check "Skill tool loading another skill: silent" "$(ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"simplify"}}')" '. == {}'
+check "SessionStart: silent" "$(ctx '{"hook_event_name":"SessionStart","source":"startup"}')" '. == {}'
+check "worker start names its own dir" "$(ctx '{"hook_event_name":"SubagentStart","agent_id":"ag-1","agent_type":"cadence:worker"}')" ".hookSpecificOutput.hookEventName == \"SubagentStart\" and (.hookSpecificOutput.additionalContext | contains(\"$dir/ag-1/\"))"
 
 # Stop guard
 check "no state file: allow" "$(stop_input other-session false '[]' '[]' | "$root/hooks/cc-stop-guard.sh")" '. == {}'
@@ -37,6 +38,7 @@ check "done: allow" "$(run_stop false '[]' '[]')" '. == {}'
 state '{"workflow":"debug","stage":"root-cause","status":"scheduled","nextPrompt":"Find the root cause."}'
 out="$(run_stop false '[]' '[]')"
 check "scheduled: block with handoff" "$out" '.decision == "block" and (.reason | contains("debug stage root-cause: Find the root cause."))'
+check "handoff names the state file" "$out" ".reason | contains(\"$dir/cadence-state.json\")"
 check "scheduled: marks running, drops nextPrompt" "$(cat "$dir/cadence-state.json")" '.status == "running" and (has("nextPrompt") | not)'
 
 check "handed off, stopped again: allow (hook active)" "$(run_stop true '[]' '[]')" '. == {}'
@@ -58,7 +60,7 @@ check "corrupt state: allow" "$(run_stop false '[]' '[]')" '. == {}'
 # SubagentStop guard: uses <session>/<agent_id>/ and ignores the parent's pending work
 sub_stop() { # agent id, stop_hook_active
   jq -cn --arg sid "$sid" --arg cwd "$work" --arg aid "$1" --argjson active "$2" \
-    '{session_id:$sid, cwd:$cwd, hook_event_name:"SubagentStop", agent_id:$aid, agent_type:"general-purpose", stop_hook_active:$active, last_assistant_message:"", background_tasks:[{"id":"t1","type":"shell","status":"running","description":"parent work"}], session_crons:[]}' \
+    '{session_id:$sid, cwd:$cwd, hook_event_name:"SubagentStop", agent_id:$aid, agent_type:"cadence:worker", stop_hook_active:$active, last_assistant_message:"", background_tasks:[{"id":"t1","type":"shell","status":"running","description":"parent work"}], session_crons:[]}' \
     | "$root/hooks/cc-stop-guard.sh"
 }
 state '{"workflow":"dispatch","stage":"integrate_and_ship","status":"running"}'
