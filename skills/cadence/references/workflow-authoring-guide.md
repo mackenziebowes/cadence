@@ -13,10 +13,10 @@ Create a **separate project-scoped plugin** instead (like `ui-pottery` or `occip
 ## 2. The 6 Authoring Invariants
 
 1. **One cognitive gradient per stage:** Never mix divergent ideation with critique, invention with cleanup, or diff auditing with final shipping/commits.
-2. **Explicit `turn.stop` boundary after every stage:** Every stage ends by updating `<Artifact Directory Path>/cadence-state.json`, calling `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`), and ending the turn immediately.
-3. **Fractal delegation:** Any coordinator stage that spawns subagents (`invoke_subagent`) must instruct each subagent to run a child workflow (`/cadence build`, `/cadence debug`, or a domain plugin like `/ui-pottery`) rather than one-shotting implementation.
+2. **Explicit `turn.stop` boundary after every stage:** Every stage ends by handing off the turn as `references/runtimes.md` describes: update `<Artifact Directory Path>/cadence-state.json` with the next stage and a `nextPrompt`, then end the turn immediately. Name neutral steps only; never name one harness's tools in a workflow file.
+3. **Fractal delegation:** Any coordinator stage that launches subagents must instruct each subagent to run a child workflow (`/cadence build`, `/cadence debug`, or a domain plugin like `/ui-pottery`) rather than one-shotting implementation.
 4. **Separate critique from shipping:** Never collapse `critic_deliverables` and `integrate_and_ship` into one stage. Auditing diffs + driving rework is one cognitive mode; running integrated verification, cleaning git, committing, and tearing down subagents is another.
-5. **Planning-model escalation:** Explicitly mark high-cognition stages (`ladder`, `critic_plan`, `decompose`, `critic_deliverables`, `root-cause`, `define-rhythm`, `self-critic`) to call `enter_plan_mode` on wakeup when available.
+5. **Planning-model escalation:** Explicitly mark high-cognition stages (`ladder`, `critic_plan`, `decompose`, `critic_deliverables`, `root-cause`, `define-rhythm`, `self-critic`) as *(planning stage)*; `references/runtimes.md` says what that means in each harness.
 6. **Clean termination:** The final stage sets `"stage": "done", "status": "done"` in `cadence-state.json`.
 7. **Human-held prompts (anti-memory-ratcheting):** Follow `references/skill-editing-process.md`—prefer code gates over prose rules, prune stale instructions, and always draft skill/workflow edits for manual human review (via editor or chat) before finalizing.
 
@@ -31,16 +31,16 @@ Create a **separate project-scoped plugin** instead (like `ui-pottery` or `occip
 
 ---
 
-## Stage 1: `<s1>` *(Plan Mode if high-cognition)*
+## Stage 1: `<s1>` *(planning stage, if high-cognition)*
 1. <Single-goal instructions.>
 2. Update `cadence-state.json`:
-   `{"workflow": "<name>", "stage": "<s2>", "status": "scheduled", "delaySeconds": 10}`
-3. Call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] <name> stage <s2>: ..."`) and **end your turn**.
+   `{"workflow": "<name>", "stage": "<s2>", "status": "scheduled", "nextPrompt": "<what stage <s2> does>"}`
+3. Hand off the turn (see `references/runtimes.md`) and **end your turn**.
 
 ## Stage 2: `<s2>`
 1. <Final stage instructions.>
 2. Update `cadence-state.json`:
-   `{"workflow": "<name>", "stage": "done", "status": "done", "delaySeconds": 10}`
+   `{"workflow": "<name>", "stage": "done", "status": "done"}`
 ```
 
 ## 4. Registration Checklist
@@ -48,4 +48,4 @@ Create a **separate project-scoped plugin** instead (like `ui-pottery` or `occip
 - [ ] Add `skills/cadence/references/workflows/<name>.md`.
 - [ ] Add a row to the Workflow Router table in `skills/cadence/SKILL.md`.
 - [ ] Update `README.md` (and `plugin.json` `suggestedPrompts` if it is a primary workflow).
-- [ ] Smoke-test `hooks/stop-guard.sh` with a payload using `"workflow": "<name>"`.
+- [ ] Smoke-test `hooks/stop-guard.sh` (Antigravity) with a payload using `"workflow": "<name>"`, and run `tests/hooks.sh` (Claude Code).

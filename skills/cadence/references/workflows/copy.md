@@ -6,7 +6,7 @@
 
 ---
 
-## Stage 1: `voc` *(call `enter_plan_mode` first if available)*
+## Stage 1: `voc` *(planning stage)*
 
 **Gradient:** Pure Voice-of-Customer extraction into `<Artifact Directory Path>/copy-voc.md`. No headlines, offers, layout, or code.
 
@@ -18,11 +18,11 @@
 - *Behavioral Economics:* Loewenstein Hot–Cold Empathy Gap, ego depletion, hyperbolic time discounting, loss aversion
 - *Direct Response:* Schwartz Stage of Awareness, 1-star incumbent grievances, raw first-person verbatims
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "positioning", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage positioning: call enter_plan_mode first if available and execute Stage 2 (positioning) into copy-strategy.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "positioning", "status": "scheduled", "nextPrompt": "execute Stage 2 (positioning) into copy-strategy.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
-## Stage 2: `positioning` *(call `enter_plan_mode` first if available)*
+## Stage 2: `positioning` *(planning stage)*
 
 **Gradient:** Competitive positioning, Cliché Graveyard, Unique Mechanism, and Offer Framing into `<Artifact Directory Path>/copy-strategy.md` (grounded in `copy-voc.md`). No page layout, headlines, or code.
 
@@ -32,11 +32,11 @@
 - *Offer Engineering:* Hormozi Value Equation (Dream Outcome, Perceived Likelihood, Time Delay, Effort & Sacrifice), Risk Reversal, Brunson value-anchored lead magnet, price anchoring
 - *Behavioral Economics:* Kahneman & Tversky framing effects, reference dependence, Thaler mental accounting, Ariely zero-price effect
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "beat-map", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage beat-map: call enter_plan_mode first if available and execute Stage 3 (beat-map) into copy-deck.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "beat-map", "status": "scheduled", "nextPrompt": "execute Stage 3 (beat-map) into copy-deck.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
-## Stage 3: `beat-map` *(call `enter_plan_mode` first if available)*
+## Stage 3: `beat-map` *(planning stage)*
 
 **Gradient:** Section sequence, single-job slot map, and strict word budgets into `<Artifact Directory Path>/copy-deck.md`. No finished prose or code.
 
@@ -45,11 +45,11 @@
 - *Persuasion Sequencing:* Sugarman Slippery Slide, Fogg Behavior Model (Motivation, Ability, Prompt), Zeigarnik open loops, metabolic energy-descent
 - *Cognitive Ergonomics:* Hick's Law, Sweller Cognitive Load Theory (intrinsic vs. extraneous load), Paivio dual-coding
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "angle-divergence", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage angle-divergence: call enter_plan_mode first if available and execute Stage 4 (angle-divergence) into copy-deck.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "angle-divergence", "status": "scheduled", "nextPrompt": "execute Stage 4 (angle-divergence) into copy-deck.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
-## Stage 4: `angle-divergence` *(call `enter_plan_mode` first if available)*
+## Stage 4: `angle-divergence` *(planning stage)*
 
 **Gradient:** Multi-angle hook exploration and plain-text ugly first draft across all slots in `<Artifact Directory Path>/copy-deck.md`. No JSX, CSS, or polishing.
 
@@ -57,7 +57,7 @@
 - *Creative Divergence:* Ogilvy / Sugarman multi-angle hook generation (12–15 distinct angles), lateral reframing, belief inversion
 - *Selection & Drafting:* Logo-Swap culling, verbatim harvesting from `copy-voc.md`, unpolished plain-text draft
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "cut-and-detox", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage cut-and-detox: execute Stage 5 (cut-and-detox) on copy-deck.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "cut-and-detox", "status": "scheduled", "nextPrompt": "execute Stage 5 (cut-and-detox) on copy-deck.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
@@ -70,11 +70,11 @@
 - *Prosody & Rhetoric:* syllable stress, breath length, cadence, active voice, de-nominalization
 - *Anti-LLM-Tic Detox:* contrastive negation / prenegation tic, stock empathy melodrama, generic SaaS/ed-tech jargon, affirmative direct restatement
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "skeptic-audit", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage skeptic-audit: call enter_plan_mode first if available and execute Stage 6 (skeptic-audit) on copy-deck.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "skeptic-audit", "status": "scheduled", "nextPrompt": "execute Stage 6 (skeptic-audit) on copy-deck.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
-## Stage 6: `skeptic-audit` *(call `enter_plan_mode` first if available)*
+## Stage 6: `skeptic-audit` *(planning stage)*
 
 **Gradient:** Adversarial hot-state buyer audit appending defects and rewrite directives to `<Artifact Directory Path>/copy-deck.md`. Zero code edits.
 
@@ -82,7 +82,7 @@
 - *Pragmatics & Epistemics:* Gricean Maxims (Quantity, Quality, Relation, Manner), burden of proof, epistemic calibration
 - *Falsifiable Micro-Tests:* Roommate Text Test, Logo-Swap Test, Margin *"So What? / Prove It"* Test, Headlines-Only Scan Test
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "copy-repair", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage copy-repair: execute Stage 7 (copy-repair) on copy-deck.md."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "copy-repair", "status": "scheduled", "nextPrompt": "execute Stage 7 (copy-repair) on copy-deck.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
@@ -90,7 +90,7 @@
 
 **Gradient:** Resolve every `skeptic-audit` defect in `<Artifact Directory Path>/copy-deck.md` without re-introducing prenegation, bloat, or jargon; verify all 4 micro-tests pass.
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "wire-ui", "status": "scheduled", "delaySeconds": 10}`, call `schedule` (`DurationSeconds: 10`, `TimerCondition: "any"`, `Prompt: "[cadence] copy stage wire-ui: drop locked copy from copy-deck.md into UI components, verify mobile/desktop line wraps, and run repo checks."`), **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "wire-ui", "status": "scheduled", "nextPrompt": "drop locked copy from copy-deck.md into UI components, verify mobile/desktop line wraps, and run repo checks."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---
 
@@ -98,4 +98,4 @@
 
 **Gradient:** Drop locked strings from `<Artifact Directory Path>/copy-deck.md` into UI components/copy SSOT with zero copy re-invention; verify mobile (`390px`) and desktop (`1440px`) line wraps and run repo lint/build/tests.
 
-**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "done", "status": "done", "delaySeconds": 10}`, report locked copy and verification results, **end turn**.
+**Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "done", "status": "done"}`, report locked copy and verification results, **end turn**.
