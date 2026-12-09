@@ -1,0 +1,14 @@
+{
+  "name": "cadence",
+  "displayName": "Cadence",
+  "description": "Fractal, self-extending multi-turn workflow router (ambition, dispatch, build, debug, ratchet, inventory, extend, copy) with turn.stop isolation across coordinator and subagent turns.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Mackenzie Bowes",
+    "url": "https://www.mackenziebowes.com"
+  },
+  "homepage": "https://www.mackenziebowes.com/tools/cadence",
+  "repository": "https://github.com/mackenziebowes/cadence",
+  "license": "MIT",
+  "keywords": ["workflow", "multi-turn", "subagents", "planning"]
+}
