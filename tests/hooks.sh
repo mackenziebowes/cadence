@@ -40,6 +40,10 @@ check "unnamed workflow: asks the model to pick, state untouched" "$out" '.hookS
 check "unnamed workflow: previous state kept" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory"'
 ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","agent_id":"ag-9","agent_type":"cadence:worker","tool_input":{"skill":"cadence:cadence","args":"build the parser"}}' >/dev/null
 check "worker loading the skill writes its own folder" "$(cat "$dir/ag-9/cadence-state.json")" '.workflow == "build" and .stage == "make-it-exist"'
+ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","agent_id":"ag-8","agent_type":"cadence:worker","tool_input":{"skill":"cadence:cadence","args":"Build: implement clamp in numbers/"}}' >/dev/null
+check "workflow word with punctuation and capitals still starts it" "$(cat "$dir/ag-8/cadence-state.json")" '.workflow == "build" and .stage == "make-it-exist"'
+ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","agent_id":"ag-7","agent_type":"cadence:worker","tool_input":{"skill":"cadence:cadence","args":"../runtimes"}}' >/dev/null
+check "path-like workflow word starts nothing" "$([ -e "$dir/ag-7/cadence-state.json" ] && echo true || echo false)" '. == false'
 check "worker loading the skill leaves parent state alone" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory"'
 
 # Stop guard

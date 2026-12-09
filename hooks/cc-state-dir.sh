@@ -45,7 +45,8 @@ esac
 context="Cadence state directory for this agent: $state_dir/ (use it as <Artifact Directory Path>)."
 
 # A named workflow starts at its first stage, written here rather than left to the model.
-workflow="$(printf '%s' "$args" | awk '{print $1}' | grep -xE '[a-z_-]+' || true)"
+# The first word names it; agents often write "build:" or "Build,", so trim punctuation and case.
+workflow="$(printf '%s' "$args" | awk '{print tolower($1)}' | sed -E 's/[^a-z_-]+$//' | grep -xE '[a-z_-]+' || true)"
 first_stage=""
 if [ -n "$workflow" ] && [ -f "$workflows_dir/$workflow.md" ]; then
   first_stage="$(sed -nE 's/^\*\*Stages:\*\* `([^`]+)`.*/\1/p' "$workflows_dir/$workflow.md" | head -n 1)"
