@@ -22,7 +22,7 @@ workflow="$(jq -r '.workflow // ""' "$artifact_dir/cadence-state.json" 2>/dev/nu
 stage="$(jq -r '.stage // ""' "$artifact_dir/cadence-state.json" 2>/dev/null || echo "")"
 status="$(jq -r '.status // ""' "$artifact_dir/cadence-state.json" 2>/dev/null || echo "")"
 
-if [ -z "$stage" ] || [ "$stage" = "done" ] || [ "$status" = "done" ]; then
+if [ -z "$stage" ] || [ "$stage" = "done" ] || [ "$status" = "done" ] || [ "$status" = "waiting_user" ]; then
   printf '{}\n'
   exit 0
 fi

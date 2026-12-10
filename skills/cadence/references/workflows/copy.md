@@ -18,6 +18,8 @@
 - *Behavioral Economics:* Loewenstein Hot–Cold Empathy Gap, ego depletion, hyperbolic time discounting, loss aversion
 - *Direct Response:* Schwartz Stage of Awareness, 1-star incumbent grievances, raw first-person verbatims
 
+**High-Stakes Discipline:** For high-stakes pages, maintain a living `<Artifact Directory Path>/in-flight-truth.md` and run each VoC lens sequentially via `/cadence lens` (`define-lens` → `naive-draft` → `scan-for-dumbs` → `lock-section`) rather than one-shotting all 6 lenses in one turn.
+
 **Handoff:** Set `cadence-state.json` → `{"workflow": "copy", "stage": "positioning", "status": "scheduled", "nextPrompt": "execute Stage 2 (positioning) into copy-strategy.md."}`, hand off the turn (see `references/runtimes.md`), **end turn**.
 
 ---

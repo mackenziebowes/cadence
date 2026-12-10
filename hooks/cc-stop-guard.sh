@@ -8,6 +8,7 @@
 #   scheduled          -> the stage just finished and named the next one; hand it off now
 #   running            -> a stage was handed off; stopping here means it stalled
 #   waiting_subagents  -> subagents will report back and start the next turn
+#   waiting_user       -> workflow intentionally paused for a user reply
 #   done               -> workflow finished
 set -euo pipefail
 
@@ -49,7 +50,7 @@ case "$status" in
     [ -n "$next_prompt" ] || next_prompt="Run stage '$stage' of the '$workflow' workflow (references/workflows/$workflow.md)."
     block "[cadence] $workflow stage $stage: $next_prompt Set cadence-state.json status to \"scheduled\" with the following stage when this one is finished, then end your turn. State file: $state"
     ;;
-  waiting_subagents)
+  waiting_subagents|waiting_user)
     allow
     ;;
   *)

@@ -13,6 +13,8 @@ Cadence separates distinct cognitive modes into dedicated turns with intentional
 | **`ratchet`** | Outward-fractal anti-entropy & structural guard loop | `inventory-bugs` → `bug-taxonomy` → `bug-domain-modelling` → `bug-guard` → `cleanup` |
 | **`inventory`** | Recursive MECE bug-inventory across 6 verticals | `map-verticals` → `audit-vertical` → `consolidate-inventory` |
 | **`copy`** | Isolated UI & landing-page copywriting & detox | `voc` → `positioning` → `beat-map` → `angle-divergence` → `cut-and-detox` → `skeptic-audit` → `copy-repair` → `wire-ui` |
+| **`lens`** | Anti-genre world-modeling subprocess per analytical/VoC lens | `define-lens` → `naive-draft` → `scan-for-dumbs` → `lock-section` |
+| **`recon`** | Analytical alignment, parallel scout fleet + orthogonal Ladder synthesis | `read-intent` → `dispatch-fleet` → `synthesize-calls` |
 | **`extend`** | Author and register a new workflow in `cadence` | `define-rhythm` → `author-workflow` → `self-critic` → `self-repair` |
 
 All shared stage primitives live in `skills/cadence/references/primitives/`, workflows live in `skills/cadence/references/workflows/`, and self-extension rules live in `skills/cadence/references/workflow-authoring-guide.md`. Workflows name neutral steps; `skills/cadence/references/runtimes.md` maps them to each harness's tools.
@@ -66,6 +68,8 @@ ln -sfn "$(pwd)" ~/.gemini/config/plugins/cadence
 - Anti-entropy ratchet (`ratchet`): `/cadence ratchet`
 - MECE bug inventory (`inventory`): `/cadence inventory`
 - UI & landing-page copy (`copy`): `/cadence copy <surface>`
+- Single-lens world-modeling (`lens`): `/cadence lens <lens name>`
+- Intent alignment & scout fleet (`recon`): `/cadence recon <request>`
 - Add a new workflow (`extend`): `/cadence extend <new workflow idea>`
 - On Antigravity, every scheduled pause defaults to 10 seconds with `TimerCondition: "any"`, so you can interrupt and steer at any boundary.
 

@@ -2,8 +2,8 @@
 name: cadence
 description: >-
   Fractal, self-extending multi-turn workflow router with turn.stop isolation
-  across coordinator and subagent turns. Routes to eight workflows (`ambition`,
-  `dispatch`, `build`, `debug`, `ratchet`, `inventory`, `copy`, `extend`) and ships
+  across coordinator and subagent turns. Routes to ten workflows (`ambition`,
+  `dispatch`, `build`, `debug`, `ratchet`, `inventory`, `copy`, `lens`, `recon`, `extend`) and ships
   self-extension guidelines so agents can author new workflows. Use when
   invoking /cadence or running any structured multi-turn workflow.
 ---
@@ -25,6 +25,8 @@ Classify the request (or read the explicit `/cadence <workflow>` argument) and l
 | **`ratchet`** | Outward-fractal anti-entropy loop: inventory bugs → taxonomy → model root cause → encode structural guards (`linters`/`types`/`skills`/`cadence`) → fix | `inventory-bugs` → `bug-taxonomy` → `bug-domain-modelling` → `bug-guard` → `cleanup` | `references/workflows/ratchet.md` |
 | **`inventory`** | Recursive MECE bug-inventory across 6 software verticals (standalone or called by `ratchet`) | `map-verticals` → `audit-vertical` *(per vertical)* → `consolidate-inventory` | `references/workflows/inventory.md` |
 | **`copy`** | Isolated UI & landing-page copywriting, anti-tic detox, and skeptic audit | `voc` → `positioning` → `beat-map` → `angle-divergence` → `cut-and-detox` → `skeptic-audit` → `copy-repair` → `wire-ui` | `references/workflows/copy.md` |
+| **`lens`** | Anti-genre world-modeling subprocess for a single analytical, VoC, or strategy lens | `define-lens` → `naive-draft` → `scan-for-dumbs` → `lock-section` | `references/workflows/lens.md` |
+| **`recon`** | Analytical/syntopical intent alignment, parallel scout fleet + orthogonal Ladder synthesis | `read-intent` → `dispatch-fleet` → `synthesize-calls` | `references/workflows/recon.md` |
 | **`extend`** | Author and add a new reusable workflow to `cadence` itself | `define-rhythm` → `author-workflow` → `self-critic` → `self-repair` | `references/workflows/extend.md` |
 
 Harness-specific tools (Antigravity, Claude Code) live in `references/runtimes.md`: read it once before your first stage. All shared stage primitives live under `references/primitives/` (`jbtd-grid.md`, `the-ladder.md`, `self-critic.md`, `missions-and-goals.md`). Self-extension rules live in `references/workflow-authoring-guide.md` and `references/skill-editing-process.md`.
@@ -37,9 +39,9 @@ Schema:
 
 ```json
 {
-  "workflow": "ambition | dispatch | build | debug | ratchet | inventory | copy | extend",
+  "workflow": "ambition | dispatch | build | debug | ratchet | inventory | copy | lens | recon | extend",
   "stage": "<current stage> | done",
-  "status": "running | scheduled | waiting_subagents | done",
+  "status": "running | scheduled | waiting_subagents | waiting_user | done",
   "nextPrompt": "<one line for the next stage's turn>",
   "delaySeconds": 10,
   "subagentIds": [],
@@ -62,4 +64,4 @@ Every subagent receives its own `<Artifact Directory Path>`, so each subagent wr
 
 ## Planning Stages
 
-High-cognition stages (`ladder`, `critic_plan`, `decompose`, `critic_deliverables`, `root-cause`, `map-verticals`, `consolidate-inventory`, `bug-taxonomy`, `bug-domain-modelling`, `define-rhythm`, `self-critic`) are marked *(planning stage)*. `references/runtimes.md` says how to run one in your harness.
+High-cognition stages (`ladder`, `critic_plan`, `decompose`, `critic_deliverables`, `root-cause`, `map-verticals`, `consolidate-inventory`, `bug-taxonomy`, `bug-domain-modelling`, `read-intent`, `synthesize-calls`, `define-rhythm`, `self-critic`) are marked *(planning stage)*. `references/runtimes.md` says how to run one in your harness.

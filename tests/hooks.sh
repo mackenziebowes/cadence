@@ -33,6 +33,8 @@ check "worker start names its own dir" "$(ctx '{"hook_event_name":"SubagentStart
 out="$(ctx '{"hook_event_name":"UserPromptExpansion","command_name":"cadence:cadence","command_args":"debug test fails","prompt":"/cadence:cadence debug test fails"}')"
 check "typed /cadence debug: context names stage 1" "$out" '.hookSpecificOutput.additionalContext | contains("stage '"'"'reproduce'"'"' only")'
 check "typed /cadence debug: state written at stage 1" "$(cat "$dir/cadence-state.json")" '. == {"workflow":"debug","stage":"reproduce","status":"running"}'
+ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"cadence","args":"recon the landing page"}}' >/dev/null
+check "Skill tool with args: state at recon stage 1" "$(cat "$dir/cadence-state.json")" '.workflow == "recon" and .stage == "read-intent"'
 ctx '{"hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"cadence","args":"inventory the repo"}}' >/dev/null
 check "Skill tool with args: state at inventory stage 1" "$(cat "$dir/cadence-state.json")" '.workflow == "inventory" and .stage == "map-verticals"'
 out="$(ctx '{"hook_event_name":"UserPromptExpansion","command_name":"cadence:cadence","command_args":"make the app faster","prompt":"/cadence make the app faster"}')"
@@ -70,6 +72,9 @@ check "running with background task: allow" "$(run_stop false '[{"id":"t1","type
 
 state '{"workflow":"dispatch","stage":"integrate_and_ship","status":"waiting_subagents"}'
 check "waiting_subagents: allow" "$(run_stop false '[]' '[]')" '. == {}'
+
+state '{"workflow":"recon","stage":"dispatch-fleet","status":"waiting_user"}'
+check "waiting_user: allow" "$(run_stop false '[]' '[]')" '. == {}'
 
 state 'not json'
 check "corrupt state: allow" "$(run_stop false '[]' '[]')" '. == {}'

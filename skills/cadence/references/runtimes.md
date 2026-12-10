@@ -21,6 +21,8 @@ Every stage ends the same way:
 
 Use `"status": "waiting_subagents"` instead of `"scheduled"` when the next turn should start from subagents reporting back; write no `nextPrompt` then.
 
+Use `"status": "waiting_user"` when a stage intentionally hard-pauses for a user reply; write no `nextPrompt` and do not schedule a timer.
+
 ## Claude Code specifics
 
 - The Stop hook sets `status` to `"running"` when it hands you a stage. Stopping while `running` reads as a stall, and the hook sends you back once.
